@@ -1,0 +1,55 @@
+# PostgreSQL configuration.
+#
+#   The `pg` gem must be present in the Gemfile (replace the `sqlite3` line):
+#     gem "pg", "~> 1.5"
+#
+#   The password defaults to "Naga" for local development. Override per
+#   environment by setting DVDRENTAL_DB_PASSWORD. In production, use Rails
+#   encrypted credentials (`bin/rails credentials:edit`) — never commit real
+#   passwords to source control.
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("DVDRENTAL_DB_HOST") { "127.0.0.1" } %>
+  port: <%= ENV.fetch("DVDRENTAL_DB_PORT") { 5432 } %>
+  username: <%= ENV.fetch("DVDRENTAL_DB_USERNAME") { "postgres" } %>
+  password: <%= ENV.fetch("DVDRENTAL_DB_PASSWORD") { "Naga@110197" } %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Disable Kerberos/GSSAPI auth — Homebrew libpq tries it first and hangs
+  # if there's a stale ticket on the system. Password auth still works.
+  gssencmode: disable
+  sslmode: disable
+
+development:
+  <<: *default
+  database: dvd_rental
+
+# Warning: The database defined as "test" will be erased and
+# re-generated from your development database when you run "rake".
+# Do not set this db to the same as development or production.
+test:
+  <<: *default
+  database: dvd_rental_test
+
+# Production REQUIRES `DVDRENTAL_DB_PASSWORD` (and ideally `DVDRENTAL_DB_HOST`,
+# `DVDRENTAL_DB_USERNAME`) exported in the deploy environment. If you forget
+# to set them the default block's local-dev fallback will be used, which will
+# fail to connect against a real production server — that's the intended
+# behavior (loud failure beats silent wrong DB).
+production:
+  primary:
+    <<: *default
+    database: dvd_rental_production
+  cache:
+    <<: *default
+    database: dvd_rental_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *default
+    database: dvd_rental_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *default
+    database: dvd_rental_production_cable
+    migrations_paths: db/cable_migrate
